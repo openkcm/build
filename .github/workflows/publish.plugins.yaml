@@ -7,6 +7,10 @@ on:
         required: false
       COSIGN_PASSWORD:
         required: false
+      APP_PUSH_TAG_ID:
+        required: false
+      APP_PUSH_TAG_PRIVATE_KEY:
+        required: false
     inputs:
       image_signing_enabled:
         description: 'Enable image signing (true|false)'

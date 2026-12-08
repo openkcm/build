@@ -1,6 +1,11 @@
 name: ci
 on:
   workflow_call:
+    secrets:
+      APP_PUSH_TAG_ID:
+        required: false
+      APP_PUSH_TAG_PRIVATE_KEY:
+        required: false
     inputs:
       run_task_tests:
         description: "Run task tests"

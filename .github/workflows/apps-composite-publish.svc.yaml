@@ -3,6 +3,10 @@ name: Publish Composite
 on:
   workflow_call:
     secrets:
+      APP_PUSH_TAG_ID:
+        required: false
+      APP_PUSH_TAG_PRIVATE_KEY:
+        required: false
       OCM_PRIVATE_KEY:
         required: false
       COSIGN_PRIVATE_KEY:

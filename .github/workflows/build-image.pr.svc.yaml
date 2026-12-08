@@ -2,6 +2,11 @@ name: Build PR Container Image
 
 on:
   workflow_call:
+    secrets:
+      APP_PUSH_TAG_ID:
+        required: false
+      APP_PUSH_TAG_PRIVATE_KEY:
+        required: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

@@ -2,6 +2,15 @@ name: Release
 
 on:
   workflow_call:
+    secrets:
+      APP_PUSH_TAG_ID:
+        required: false
+      APP_PUSH_TAG_PRIVATE_KEY:
+        required: false
+      GPG_PRIVATE_KEY:
+        required: false
+      GPG_KEY_ID:
+        required: false
     inputs:
       release-type:
         required: false
