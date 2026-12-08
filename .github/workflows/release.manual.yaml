@@ -2,6 +2,11 @@ name: New Release (Manual Trigger)
 
 on:
   workflow_call:
+    secrets:
+      APP_PUSH_TAG_ID:
+        required: false
+      APP_PUSH_TAG_PRIVATE_KEY:
+        required: false
     inputs:
       release-type:
         required: false
@@ -11,6 +16,14 @@ on:
         required: false
         type: string
         description: 'Branch to target for release-please PR and release creation. Defaults to the branch the workflow is triggered on.'
+
+# Release-please is not safe to run twice at once: two invocations can both try to tag the same
+# merged release PR. Several repos call this on 'push' AND 'pull_request', which both fire when a
+# release PR is merged, so serialise per repo+branch. Queued rather than cancelled: a cancelled run
+# can leave a release PR merged but untagged.
+concurrency:
+  group: release-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -22,7 +35,7 @@ jobs:
     steps:
       - name: Generate token from GitHub App
         id: generate-token
-        uses: actions/create-github-app-token@29824e69f54612133e76f7eaac726eef6c875baf  # v2.2.1 # zizmor: ignore[github-app]
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0 # zizmor: ignore[github-app]
         with:
           app-id: ${{ secrets.APP_PUSH_TAG_ID }}
           private-key: ${{ secrets.APP_PUSH_TAG_PRIVATE_KEY }}
@@ -30,7 +43,7 @@ jobs:
           repositories: "${{ github.event.repository.name }}"
 
       - name: Checkout code
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ steps.generate-token.outputs.token }}
           fetch-tags: true
@@ -40,8 +53,10 @@ jobs:
 
       - name: Release Please
         id: github_release
-        uses: googleapis/release-please-action@16a9c90856f42705d54a6fda1823352bdc62cf38 #v4.4.0
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 #v5.0.0
         with:
           release-type: ${{inputs.release-type}}
           target-branch: ${{ inputs.target-branch || github.ref_name }}
           token: ${{ steps.generate-token.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
